@@ -1,6 +1,16 @@
 #!/bin/sh
 
-set -e
+set -eu
 
-bundle exec jekyll build --baseurl "."
-htmlproofer _site/index.html --empty-alt-ignore
+cd "$(dirname "$0")/.."
+
+die() {
+  echo "==> Error: $1" >&2
+  exit 1
+}
+
+bundle exec jekyll build --baseurl "." || die "Jekyll build failed."
+
+[ -f _site/index.html ] || die "Jekyll build produced no _site/index.html to proof."
+
+htmlproofer _site/index.html --empty-alt-ignore || die "html-proofer found problems in the built site."

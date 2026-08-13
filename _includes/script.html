@@ -1,9 +1,14 @@
-<script src="{{ site.baseurl }}/node_modules/reveal.js/js/reveal.js"></script>
+<script src="{{ site.baseurl }}/node_modules/reveal.js/js/reveal.js"
+			onerror="console.error( 'Failed to load reveal.js from {{ site.baseurl }}/node_modules/reveal.js/js/reveal.js; run `npm install` and check site.baseurl.' );"></script>
 
 		<script>
 			// More info about config & dependencies:
 			// - https://github.com/hakimel/reveal.js#configuration
 			// - https://github.com/hakimel/reveal.js#dependencies
+			if ( typeof Reveal === 'undefined' ) {
+				throw new Error( 'reveal.js did not load, so the slideshow cannot be initialized.' );
+			}
+
 			Reveal.initialize({
 				hash: true,
 				dependencies: [

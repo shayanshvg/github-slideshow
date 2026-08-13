@@ -1,24 +1,36 @@
 #!/bin/sh
 
+set -eu
+
 red=$'\e[1;31m'
 grn=$'\e[1;32m'
 end=$'\e[0m'
 
 account='training-staging'
 
-if [ "$1" = "" ]
+if [ "${1:-}" = "" ]
 then
   repo="caption-this"
 else
   repo=$1
 fi
 
+die() {
+  printf "\n${red}# Error: %s${end}\n" "$1" >&2
+  exit 1
+}
+
+cd "$(dirname "$0")/.."
+
 # Build the site
 #
 # Generate the Jekyll site with an alterate baseurl for the intenral-only
 # staging site, but don't start a local server.
 printf "\n${grn}# Building site...\n--------------------------------------------------${end}\n"
-DISABLE_WHITELIST=1 bundle exec jekyll build --baseurl "/${account}/${repo}"
+DISABLE_WHITELIST=1 bundle exec jekyll build --baseurl "/${account}/${repo}" \
+  || die "Jekyll build failed; nothing was published."
+
+[ -d _site ] || die "Jekyll build produced no _site directory."
 
 # Create a temp Git repo to push from
 #
@@ -28,15 +40,32 @@ DISABLE_WHITELIST=1 bundle exec jekyll build --baseurl "/${account}/${repo}"
 # 4. Add all our files
 # 5. Write a generic commit message
 printf "\n${grn}# Creating a temp Git repo...\n--------------------------------------------------${end}\n"
-cd _site && git init && git remote add staging https://ghe.io/${account}/${repo}.git && git add . && git commit -m "Staging latest changes"
+cd _site
+git init || die "Could not initialize a Git repo in _site."
+
+# Always drop the staging remote again, even when the push below fails, so the
+# next run starts from a clean state.
+cleanup() {
+  git remote rm staging >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+git remote add staging "https://ghe.io/${account}/${repo}.git" || die "Could not add the staging remote."
+git add . || die "Could not stage the built site."
+git commit -m "Staging latest changes" || die "Could not commit the built site."
 
 # Push the site
 #
-# Push the new `_site` temporary repo to our remote staging repo, then remove
-# the remote again to do it all over again afterwards.
+# Push the new `_site` temporary repo to our remote staging repo. The staging
+# remote is removed by the exit trap so we can do it all over again afterwards.
 printf "\n${grn}# Publishing...\n--------------------------------------------------${end}\n"
-git push staging master:gh-pages --force && git remote rm staging
+git push staging master:gh-pages --force || die "Could not push to https://ghe.io/${account}/${repo}.git."
 
 # Celebrate and open the staging site
 printf "\n${grn}# Success!${end}\n"
-open https://pages.ghe.io/${account}/${repo}/
+url="https://pages.ghe.io/${account}/${repo}/"
+if command -v open >/dev/null 2>&1; then
+  open "$url" || printf "%s\n" "$url"
+else
+  printf "%s\n" "$url"
+fi

@@ -1,5 +1,11 @@
 #!/bin/sh
 
-set -e
+set -eu
 
-bundle exec jekyll serve "$@"
+cd "$(dirname "$0")/.."
+
+if ! bundle exec jekyll serve "$@"; then
+  status=$?
+  echo "==> Error: jekyll serve exited with status ${status}." >&2
+  exit "$status"
+fi
