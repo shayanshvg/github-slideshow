@@ -1,30 +1,36 @@
 #!/bin/sh
 
-set -e
+set -eu
 
 cd "$(dirname "$0")/.."
+
+die() {
+  echo "==> Error: $1" >&2
+  exit 1
+}
 
 if [ -f "Brewfile" ] && [ "$(uname -s)" = "Darwin" ]; then
   brew bundle check >/dev/null 2>&1  || {
     echo "==> Installing Homebrew dependencies…"
-    brew bundle
+    brew bundle || die "brew bundle failed; see the output above."
   }
 fi
 
-if [ -f ".ruby-version" ] && [ -z "$(rbenv version-name 2>/dev/null)" ]; then
+if [ -f ".ruby-version" ] && [ -z "$(rbenv version-name 2>/dev/null || true)" ]; then
   echo "==> Installing Ruby…"
-  rbenv install --skip-existing
+  rbenv install --skip-existing || die "rbenv could not install the version in .ruby-version."
   which bundle >/dev/null 2>&1  || {
-    gem install bundler
-    rbenv rehash
+    gem install bundler || die "Could not install bundler."
+    rbenv rehash || die "rbenv rehash failed after installing bundler."
   }
 fi
 
 if [ -f "Gemfile" ]; then
   echo "==> Installing gem dependencies…"
-  bundle install --no-cache --quiet --without production
+  bundle install --no-cache --without production \
+    || die "bundle install failed; see the output above."
 fi
 
-git submodule update --init
+git submodule update --init || die "Could not update Git submodules."
 
 echo "==> App is now ready to go!"
