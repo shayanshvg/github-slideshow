@@ -2,5 +2,7 @@
 
 set -e
 
-bundle exec jekyll build --baseurl "."
+. "$(dirname "$0")/helpers.sh"
+
+jekyll_build "."
 htmlproofer _site/index.html --empty-alt-ignore

@@ -3,20 +3,17 @@
 
 <title>{% if post.title %}{{ post.title }} | {{ page.title }}{% else %}{{ site.title }}{% endif %}</title>
 
-<link rel="stylesheet" href="{{ site.baseurl }}/node_modules/reveal.js/css/reveal.css">
-
-<link rel="stylesheet" href="{{site.baseurl}}/node_modules/reveal.js/css/reset.css">
-<link rel="stylesheet" href="{{site.baseurl}}/node_modules/reveal.js/css/reveal.css">
-<link rel="stylesheet" href="{{site.baseurl}}/node_modules/reveal.js/css/theme/moon.css">
-
-<!-- Theme used for syntax highlighting of code -->
-<link rel="stylesheet" href="{{site.baseurl}}/node_modules/reveal.js/lib/css/monokai.css">
+<!-- Reveal.js base styles, the slide theme and the syntax highlighting theme -->
+{%- assign stylesheets = "css/reset.css,css/reveal.css,css/theme/moon.css,lib/css/monokai.css" | split: "," -%}
+{%- for stylesheet in stylesheets %}
+<link rel="stylesheet" href="{{ site.baseurl }}/{{ site.reveal_root }}/{{ stylesheet }}">
+{%- endfor %}
 
 <!-- Printing and PDF exports -->
 <script>
 	var link = document.createElement( 'link' );
 	link.rel = 'stylesheet';
 	link.type = 'text/css';
-	link.href = window.location.search.match( /print-pdf/gi ) ? 'css/print/pdf.css' : 'node_modules/reveal.js/css/print/paper.css';
+	link.href = window.location.search.match( /print-pdf/gi ) ? 'css/print/pdf.css' : '{{ site.reveal_root }}/css/print/paper.css';
 	document.getElementsByTagName( 'head' )[0].appendChild( link );
 </script>
