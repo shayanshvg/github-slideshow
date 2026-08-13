@@ -8,6 +8,8 @@ highlighter: rouge
 markdown:    kramdown
 lsi:         false
 permalink:   "/:title"
+# Root path (relative to the site root) of the vendored reveal.js assets
+reveal_root: node_modules/reveal.js
 
 kramdown:
   ## for german: "sbquo,lsquo,bdquo,ldquo"

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html class="{% if site.solarized.theme %}{{ site.solarized.theme }}{% else %}dark{% endif %}">
+<head>
+  {% include head.html %}
+</head>
+<body>
+  <div class="reveal">
+    {{ content }}
+  </div>
+</body>
+</html>
